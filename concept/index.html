@@ -147,6 +147,8 @@ const TNAME=['Idée principale','Précision 2','Précision 3','Précision 4'];
 // ---------- État ----------
 const hot=window.claude?.hot;
 const $=id=>document.getElementById(id);
+// Ne remplace le contenu que s'il a changé : sinon un clic en cours est perdu et la page saute.
+const put=el=>({set h(v){if(el._h!==v){el._h=v;el.innerHTML=v}}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\b(le|la|les|l|un|une|des|du|de|d)\b/g,' ').replace(/\s+/g,'');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -250,8 +252,8 @@ function startLocal(){
 // ---------- Rendu ----------
 function renderTools(){
   const t=$('tools');const g=S.game;
-  if(!isGiver()||g.st!=='play'){t.innerHTML=`<span class="muted" style="color:#d9c6ee">${g?.st==='play'?`Plateau de <b>${esc(g.gn)}</b> — observez les pions et tapez vos idées.`:'Le plateau attend le prochain mot.'}</span>`;return}
-  t.innerHTML=COLORS.map((c,i)=>`<button data-col="${i}" class="${S.color===i?'on':''}" aria-pressed="${S.color===i}"><span class="dot" style="background:${c}"></span>${i===0?'Fil 1 · idée':'Fil '+(i+1)}</button>`).join('')+`<button data-clear="${S.color}"><i class="ph ph-eraser"></i>Vider ce fil</button>`;
+  if(!isGiver()||g.st!=='play'){put(t).h=`<span class="muted" style="color:#d9c6ee">${g?.st==='play'?`Plateau de <b>${esc(g.gn)}</b> — observez les pions et tapez vos idées.`:'Le plateau attend le prochain mot.'}</span>`;return}
+  put(t).h=COLORS.map((c,i)=>`<button data-col="${i}" class="${S.color===i?'on':''}" aria-pressed="${S.color===i}"><span class="dot" style="background:${c}"></span>${i===0?'Fil 1 · idée':'Fil '+(i+1)}</button>`).join('')+`<button data-clear="${S.color}"><i class="ph ph-eraser"></i>Vider ce fil</button>`;
 }
 function renderGrid(){
   const g=S.game;const can=isGiver()&&g?.st==='play';
@@ -282,7 +284,7 @@ function renderGrid(){
   $('grid').className=can?'can':'';
   const matches=query?ICONS.map((item,i)=>({i,label:item[1]})).filter(o=>norm(o.label).includes(query)):[];
   const picks=query?`<div class="search-picks" aria-label="Résultats de recherche">${matches.map(o=>`<button type="button" data-i="${o.i}" ${can?'':'disabled'}>${esc(o.label)}${(by[o.i]||[]).length?` · ${(by[o.i]||[]).length} pion(s)`:''}</button>`).join('')}</div>`:'';
-  $('grid').innerHTML='<p class="concept-help">Touchez directement un pictogramme sur les planches. Chaque icône est un bouton indépendant ; la recherche propose aussi des résultats accessibles au clavier.</p>'+picks+sheet('plateau-concept-1.webp',first)+sheet('plateau-concept-2.webp',second);
+  put($('grid')).h='<p class="concept-help">Touchez directement un pictogramme sur les planches. Chaque icône est un bouton indépendant ; la recherche propose aussi des résultats accessibles au clavier.</p>'+picks+sheet('plateau-concept-1.webp',first)+sheet('plateau-concept-2.webp',second);
   const count=$('iconCount');if(count)count.textContent=query?`${matches.length} résultat(s) sur ${ICONS.length}`:`${ICONS.length} pictogrammes Concept`;
 }
 function threadsHTML(){
@@ -299,7 +301,7 @@ function renderSide(){
   const g=S.game;const sd=$('side');
   if(!g){
     const n=players().length;
-    sd.innerHTML=`<div class="card"><h2>Prêts ?</h2><p>${S.mode==='room'?`${n} joueur${n>1?'s':''} dans la partie <b>${esc(S.code)}</b>. Partagez le lien de cette page et le code avec vos amis.`:'Mode un seul écran : passez l’appareil au meneur à chaque manche.'}</p>${S.mode==='local'?localEditor():''}<button class="main" id="start" style="width:100%;margin-top:10px">Lancer la partie</button></div>`;return}
+    put(sd).h=`<div class="card"><h2>Prêts ?</h2><p>${S.mode==='room'?`${n} joueur${n>1?'s':''} dans la partie <b>${esc(S.code)}</b>. Partagez le lien de cette page et le code avec vos amis.`:'Mode un seul écran : passez l’appareil au meneur à chaque manche.'}</p>${S.mode==='local'?localEditor():''}<button class="main" id="start" style="width:100%;margin-top:10px">Lancer la partie</button></div>`;return}
   const giver=isGiver();let h='';
   if(g.st==='pick'){
     if(giver){if(!S.choices)drawCard();
@@ -319,13 +321,13 @@ function renderSide(){
   }else{
     h=`<div class="card flash"><p class="muted">${g.win?`Trouvé par <b>${esc(g.win)}</b> !`:'Personne n’a trouvé.'}</p><div class="big">${esc(g.w)}</div><p class="muted">${g.win?`+2 pour ${esc(g.win)}, +1 pour ${esc(g.gn)}.`:'Aucun point cette manche.'}</p>${giver?'<button class="main" id="next" style="width:100%">Manche suivante</button>':`<p class="muted">${esc(g.gn)} lance la manche suivante.</p>`}</div><div class="card"><h2>Le plateau</h2>${threadsHTML()}</div>`;
   }
-  sd.innerHTML=h;
+  put(sd).h=h;
 }
 function localEditor(){return `<label class="muted" style="display:block;margin-top:8px">Joueurs (2 à 8)</label><div class="local-list">${S.local.map((n,i)=>`<div class="row"><input data-pl="${i}" value="${esc(n)}" maxlength="16" aria-label="Joueur ${i+1}">${S.local.length>2?`<button data-rm="${i}" style="flex:0 0 auto" aria-label="Retirer"><i class="ph ph-x"></i></button>`:''}</div>`).join('')}</div>${S.local.length<8?'<button id="addpl" style="margin-top:6px">Ajouter un joueur</button>':''}`}
 function renderHeader(){
   $('roomInfo').textContent=S.mode==='room'?`Partie « ${S.code} »`:S.mode==='local'?'Un seul écran':'';
   const g=S.game;const sc=g?.sc||{};
-  $('players').innerHTML=players().map(p=>`<span class="chip ${g&&p.peer===g.gv?'giver':''} ${S.mode==='room'&&p.peer===S.me?'me':''}">${g&&p.peer===g.gv?'<i class="ph ph-paint-brush"></i>':''}${esc(p.n)}${S.mode==='room'&&p.peer===S.me?' (vous)':''} <b>${sc[p.n]||0}</b></span>`).join('');
+  put($('players')).h=players().map(p=>`<span class="chip ${g&&p.peer===g.gv?'giver':''} ${S.mode==='room'&&p.peer===S.me?'me':''}">${g&&p.peer===g.gv?'<i class="ph ph-paint-brush"></i>':''}${esc(p.n)}${S.mode==='room'&&p.peer===S.me?' (vous)':''} <b>${sc[p.n]||0}</b></span>`).join('');
 }
 function render(){
   if(S.mode==='off')return;
