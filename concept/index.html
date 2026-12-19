@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Concept</title>
-<meta name="claude:search" content="Concept est un jeu de devinettes en ligne : un joueur fait deviner un mot secret en posant des pions colorés sur un plateau d'icônes, les autres tapent leurs propositions en temps réel. Plateau violet profond aux pions corail, jaune, bleu ciel et lilas. Jeu d'association d'idées par pictogrammes, multijoueur ou sur un seul écran.">
+<meta name="claude:search" content="Concept est un jeu de devinettes en ligne : un joueur seul ou un binôme fait deviner un mot secret en posant des pions colorés sur un plateau d'icônes, les autres tapent leurs propositions en temps réel. Plateau violet profond, pion « ? » vert pour l'idée principale et pions « ! » rouge, bleu, jaune et noir pour les sous-idées, avec leurs cubes. Jeu d'association d'idées par pictogrammes, multijoueur ou sur un seul écran.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
@@ -17,7 +17,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
-button,input{font:inherit}
+button,input,select{font:inherit}
+select{min-height:44px;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;width:100%}
+.opt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-weight:800}.opt input{width:22px;min-height:22px;height:22px}
+.rank{margin:8px 0 12px;padding-inline-start:22px}.rank li{display:flex;justify-content:space-between;gap:8px}
 button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:800;background:var(--line);color:var(--ink)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
 button.main{background:var(--acc);color:#fff}
@@ -47,9 +50,10 @@ main{max-width:1300px;margin:auto;padding:16px;display:grid;grid-template-column
 .cell .sw{width:30px;height:30px;border-radius:8px;border:2px solid rgba(255,255,255,.5)}
 .can .cell:hover{background:#fff;border-color:#b9a7ce;transform:translateY(-1px)}
 .cell[disabled]{cursor:default;opacity:1}
-.pin{position:absolute;top:-9px;left:-9px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px Fredoka;color:#2a1240;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.pin{position:absolute;top:-11px;left:-9px;width:24px;height:28px;border-radius:50% 50% 40% 40%/60% 60% 40% 40%;border:2px solid #fff;display:grid;place-items:center;font:700 16px/1 Fredoka;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.tools .pin{position:static;flex:none;width:20px;height:24px;font-size:14px}
 .toks{position:absolute;right:4px;top:4px;display:flex;flex-wrap:wrap;gap:3px;max-width:40px;justify-content:flex-end}
-.toks b{width:11px;height:11px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.toks b{width:11px;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.8);box-shadow:0 1px 3px rgba(0,0,0,.5)}
 aside{display:grid;gap:12px}
 .card{background:var(--panel);border-radius:18px;padding:16px;border:2px solid var(--line)}
 .card h2{font-size:24px;margin-bottom:8px}
@@ -124,8 +128,8 @@ aside{display:grid;gap:12px}
       <button id="goLocal">Un seul écran</button>
     </div>
     <ul class="how">
-      <li>Le meneur choisit un mot et pose les pions : le fil 1 donne l'idée principale, les fils 2 à 4 des précisions.</li>
-      <li>Les autres tapent leurs propositions. Trouvé : 2 points pour qui devine, 1 pour le meneur.</li>
+      <li>Le meneur, seul ou en binôme, choisit un mot et pose les pions : le pion <b>?</b> vert pour l'idée principale, les pions <b>!</b> pour jusqu'à quatre sous-idées, et des cubes pour préciser.</li>
+      <li>Les autres tapent leurs propositions. Trouvé : 2 points pour qui devine, 1 pour chaque meneur.</li>
       <li>Le rôle de meneur tourne à chaque manche.</li>
     </ul>
   </div>
@@ -141,8 +145,13 @@ const WORDS=[
  ['tour Eiffel','Blanche-Neige','Jeux olympiques','réchauffement climatique','Moyen Âge','Halloween','coup de foudre','Saint-Valentin','Big Bang','montagnes russes','lune de miel','tremblement de terre','Père Noël','Cendrillon','Robin des Bois','Petit Chaperon rouge',"poisson d'avril",'chasse au trésor',"feu d'artifice",'boule de neige','ange gardien','marée noire',"film d'horreur",'nuit blanche','Coupe du monde','tour du monde','arche de Noé','marathon','oiseau de nuit','soupe aux légumes']
 ];
 const LV=['facile','moyen','difficile'];
-const COLORS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'];
-const TNAME=['Idée principale','Précision 2','Précision 3','Précision 4'];
+// Marqueurs du jeu original : pion « ? » vert pour l'idée principale, pions « ! » pour les sous-idées, et leurs cubes.
+const COLORS=['#2fa84f','#e53935','#1e78d8','#f7c71b','#26232b'];
+const INK=['#fff','#fff','#fff','#2a1240','#fff'];
+const MARK=c=>c?'!':'?';
+const TNAME=['Idée principale','Sous-idée 1','Sous-idée 2','Sous-idée 3','Sous-idée 4'];
+const pawn=c=>`<b class="pin" style="background:${COLORS[c]};color:${INK[c]}">${MARK(c)}</b>`;
+const GOALS=[[12,'Premier à 12 points'],[20,'Premier à 20 points'],[0,'Sans fin']];
 
 // ---------- État ----------
 const hot=window.claude?.hot;
@@ -152,7 +161,7 @@ const put=el=>({set h(v){if(el._h!==v){el._h=v;el.innerHTML=v}}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\b(le|la|les|l|un|une|des|du|de|d)\b/g,' ').replace(/\s+/g,'');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const S={mode:'off',name:'',code:'salon',room:null,nr:null,me:'',peers:[],game:null,secret:null,choices:null,color:0,guesses:[],show:false,local:[],lastPub:''};
+const S={mode:'off',name:'',code:'salon',room:null,nr:null,me:'',peers:[],game:null,secret:null,choices:null,color:0,guesses:[],show:false,local:[],lastPub:'',opts:{duo:true,goal:12}};
 let roomNS=null;
 
 // ---------- Helpers de partie ----------
@@ -161,30 +170,51 @@ function players(){
   return S.peers.filter(p=>p.kind==='viewer'&&typeof p.presence?.n==='string'&&p.presence.n.trim())
    .map(p=>({peer:p.peer,n:String(p.presence.n).slice(0,16),p})).sort((a,b)=>a.peer<b.peer?-1:1);
 }
-function nextGiver(g){
+function after(peer){
   const pl=players();if(!pl.length)return null;
-  let i=pl.findIndex(p=>p.peer===g.gv);
-  if(i<0){i=pl.findIndex(p=>p.peer>g.gv)-1;if(i<-1)i=pl.length-1}
+  let i=pl.findIndex(p=>p.peer===peer);
+  if(i<0){i=pl.findIndex(p=>p.peer>peer)-1;if(i<-1)i=pl.length-1}
   return pl[(i+1+pl.length)%pl.length];
 }
-const isGiver=()=>S.game&&(S.mode==='local'||S.game.gv===S.me);
-function newGame(){const me=S.mode==='local'?{peer:'L0',n:S.local[0]}:{peer:S.me,n:S.name};return{v:1,r:1,gv:me.peer,gn:me.n,st:'pick',tk:[],w:'',win:'',sc:{},lv:0}}
+const nextGiver=g=>after(g.gv);
+// Binôme comme dans le jeu original : le joueur suivant aide le meneur, s'il reste au moins un joueur pour deviner.
+function partnerFor(g,gv){const p=after(gv);return g.duo&&players().length>=3&&p&&p.peer!==gv?{pv:p.peer,pn:p.n}:{pv:'',pn:''}}
+const isMain=()=>S.game&&(S.mode==='local'||S.game.gv===S.me);
+const isGiver=()=>S.game&&(S.mode==='local'||S.game.gv===S.me||(!!S.game.pv&&S.game.pv===S.me));
+const isGiverPeer=(g,peer)=>peer===g.gv||(!!g.pv&&peer===g.pv);
+const givers=g=>esc(g.gn)+(g.pn?' et '+esc(g.pn):'');
+// Le mot est transmis au partenaire dans l'état partagé, simplement brouillé pour ne pas s'afficher chez les autres.
+const hide=w=>{try{return btoa(unescape(encodeURIComponent(w))).split('').reverse().join('')}catch(_){return ''}};
+const unhide=s=>{try{return decodeURIComponent(escape(atob(String(s).split('').reverse().join(''))))}catch(_){return ''}};
+const secretWord=()=>S.secret&&S.secret.r===S.game?.r?S.secret.w:(S.game?.sw?unhide(S.game.sw):'');
+function newGame(){
+  const me=S.mode==='local'?{peer:'L0',n:S.local[0]}:{peer:S.me,n:S.name};
+  const g={v:1,r:1,gv:me.peer,gn:me.n,st:'pick',tk:[],w:'',win:'',sc:{},lv:0,duo:!!S.opts.duo,goal:+S.opts.goal||0,end:false};
+  return {...g,...partnerFor(g,me.peer)};
+}
 function commit(g){g.v=(S.game?.v||0)+1;S.game=g;publish();render()}
 function drawCard(){S.choices=WORDS.map(pick)}
 function chooseWord(i){
-  S.secret={w:S.choices[i],r:S.game.r};S.show=false;
-  commit({...S.game,st:'play',lv:i,tk:[],w:'',win:''});
+  const w=S.choices[i];S.secret={w,r:S.game.r};S.show=false;
+  commit({...S.game,st:'play',lv:i,tk:[],w:'',win:'',sw:S.mode==='room'&&S.game.pv?hide(w):''});
 }
 function finish(winner){
-  const g={...S.game,sc:{...S.game.sc},st:'done',w:S.secret?.w||'?',win:winner||''};
-  if(winner){g.sc[winner]=(g.sc[winner]||0)+2;g.sc[g.gn]=(g.sc[g.gn]||0)+1}
+  const g={...S.game,sc:{...S.game.sc},st:'done',w:secretWord()||'?',win:winner||'',sw:''};
+  if(winner){const add=(n,p)=>{if(n)g.sc[n]=(g.sc[n]||0)+p};add(winner,2);add(g.gn,1);add(g.pn,1)}
+  g.end=!!(g.goal&&Object.values(g.sc).some(v=>v>=g.goal));
   commit(g);
 }
 function nextTurn(){
   const n=nextGiver(S.game);if(!n)return;
   S.secret=null;S.choices=null;S.show=false;
-  commit({...S.game,r:S.game.r+1,gv:n.peer,gn:n.n,st:'pick',tk:[],w:'',win:''});
+  const g={...S.game,r:S.game.r+1,gv:n.peer,gn:n.n,st:'pick',tk:[],w:'',win:'',sw:''};
+  commit({...g,...partnerFor(g,n.peer)});
 }
+function toggleDuo(){
+  const g=S.game;if(!isMain()||g.st!=='pick')return;
+  commit(g.pv?{...g,pv:'',pn:''}:{...g,...partnerFor({...g,duo:true},g.gv)});
+}
+function newMatch(){S.secret=null;S.choices=null;S.show=false;const n=nextGiver(S.game)||{peer:S.game.gv,n:S.game.gn};const g={...S.game,r:1,sc:{},end:false,gv:n.peer,gn:n.n,st:'pick',tk:[],w:'',win:'',sw:''};commit({...g,...partnerFor(g,n.peer)})}
 function toggleToken(i){
   if(!isGiver()||S.game.st!=='play')return;
   const c=S.color;let tk=S.game.tk.map(t=>t.slice());
@@ -211,8 +241,9 @@ function onRoom(){
   for(const p of S.peers){const g=p.presence?.g;if(validGame(g)&&(!best||g.v>best.v||(g.v===best.v&&p.peer<S.me&&g!==best)))best=g}
   if(best&&best!==S.game){
     const g=JSON.parse(JSON.stringify(best));
-    g.tk=g.tk.filter(t=>Array.isArray(t)&&ICONS[t[0]]&&COLORS[t[1]]).slice(0,40);
+    g.tk=g.tk.filter(t=>Array.isArray(t)&&ICONS[t[0]]&&COLORS[t[1]]).slice(0,60);
     if(!g.sc||typeof g.sc!=='object')g.sc={};
+    g.pv=typeof g.pv==='string'?g.pv:'';g.pn=typeof g.pn==='string'?g.pn.slice(0,16):'';g.goal=Number.isFinite(+g.goal)?+g.goal:0;
     if(S.game&&g.r!==S.game.r){S.secret=S.secret&&S.secret.r===g.r?S.secret:null;S.choices=null}
     S.game=g;
   }
@@ -220,11 +251,11 @@ function onRoom(){
   const g=S.game;
   if(g&&!players().some(p=>p.peer===g.gv)){
     if(!missingSince)missingSince=Date.now();
-    else if(Date.now()-missingSince>5000&&players()[0]?.peer===S.me){missingSince=0;S.secret=null;S.choices=null;commit({...g,r:g.r+1,gv:S.me,gn:S.name,st:'pick',tk:[],w:'',win:''});return}
+    else if(Date.now()-missingSince>5000&&players()[0]?.peer===S.me){missingSince=0;S.secret=null;S.choices=null;const n={...g,r:g.r+1,gv:S.me,gn:S.name,st:'pick',tk:[],w:'',win:'',sw:''};commit({...n,...partnerFor(n,S.me)});return}
   }else missingSince=0;
-  // le meneur vérifie les propositions
-  if(isGiver()&&g.st==='play'&&S.secret){
-    const target=norm(S.secret.w);
+  // les meneurs vérifient les propositions
+  if(isGiver()&&g.st==='play'&&secretWord()){
+    const target=norm(secretWord());
     for(const p of players()){const q=p.p?.presence?.q;if(q&&q.r===g.r&&Array.isArray(q.l)&&q.l.some(w=>norm(w)===target)){finish(p.n);return}}
   }
   publish();render();
@@ -252,8 +283,8 @@ function startLocal(){
 // ---------- Rendu ----------
 function renderTools(){
   const t=$('tools');const g=S.game;
-  if(!isGiver()||g.st!=='play'){put(t).h=`<span class="muted" style="color:#d9c6ee">${g?.st==='play'?`Plateau de <b>${esc(g.gn)}</b> — observez les pions et tapez vos idées.`:'Le plateau attend le prochain mot.'}</span>`;return}
-  put(t).h=COLORS.map((c,i)=>`<button data-col="${i}" class="${S.color===i?'on':''}" aria-pressed="${S.color===i}"><span class="dot" style="background:${c}"></span>${i===0?'Fil 1 · idée':'Fil '+(i+1)}</button>`).join('')+`<button data-clear="${S.color}"><i class="ph ph-eraser"></i>Vider ce fil</button>`;
+  if(!isGiver()||g.st!=='play'){put(t).h=`<span class="muted" style="color:#d9c6ee">${g?.st==='play'?`Plateau de <b>${givers(g)}</b> — observez les pions et tapez vos idées.`:'Le plateau attend le prochain mot.'}</span>`;return}
+  put(t).h=COLORS.map((c,i)=>`<button data-col="${i}" class="${S.color===i?'on':''}" aria-pressed="${S.color===i}" title="${TNAME[i]}">${pawn(i)}${i===0?'Idée principale':'Sous-idée '+i}</button>`).join('')+`<button data-clear="${S.color}"><i class="ph ph-eraser"></i>Vider ce fil</button>`;
 }
 function renderGrid(){
   const g=S.game;const can=isGiver()&&g?.st==='play';
@@ -277,7 +308,7 @@ function renderGrid(){
   function sheet(src,items){
     const buttons=items.filter(o=>ICONS[o.i]&&(!query||norm(ICONS[o.i][1]).includes(query))).map(o=>{
       const ts=by[o.i]||[],pin=ts.find(t=>t[2]);
-      return `<button class="concept-hotspot ${pin?'has-pin':''}" data-i="${o.i}" ${can?'':'disabled'} style="left:${o.x}%;top:${o.y}%;width:${o.s}%;height:${o.s}%;${pin?`--pin-color:${COLORS[pin[1]]}`:''}" aria-label="${esc(ICONS[o.i][1])}${ts.length?', '+ts.length+' pion(s)':''}" title="${esc(ICONS[o.i][1])}">${pin?`<b class="pin" style="background:${COLORS[pin[1]]}">${pin[1]+1}</b>`:''}<span class="toks">${ts.filter(t=>!t[2]).map(t=>`<b style="background:${COLORS[t[1]]}"></b>`).join('')}</span></button>`;
+      return `<button class="concept-hotspot ${pin?'has-pin':''}" data-i="${o.i}" ${can?'':'disabled'} style="left:${o.x}%;top:${o.y}%;width:${o.s}%;height:${o.s}%;${pin?`--pin-color:${COLORS[pin[1]]}`:''}" aria-label="${esc(ICONS[o.i][1])}${ts.length?', '+ts.length+' pion(s)':''}" title="${esc(ICONS[o.i][1])}">${pin?pawn(pin[1]):''}<span class="toks">${ts.filter(t=>!t[2]).map(t=>`<b style="background:${COLORS[t[1]]}"></b>`).join('')}</span></button>`;
     }).join('');
     return `<div class="concept-sheet"><img src="assets/${src}" alt="Plateau original du jeu Concept" loading="eager">${buttons}</div>`;
   }
@@ -289,37 +320,51 @@ function renderGrid(){
 }
 function threadsHTML(){
   const g=S.game;if(!g?.tk.length)return '<p class="muted">Aucun pion posé pour l’instant.</p>';
-  return '<div class="threads">'+[0,1,2,3].map(c=>{const ts=g.tk.filter(t=>t[1]===c);if(!ts.length)return '';const pin=ts.find(t=>t[2])||ts[0];const rest=ts.filter(t=>t!==pin);
-    return `<div class="thr"><b class="pin" style="background:${COLORS[c]}">${c+1}</b><div><b>${esc(ICONS[pin[0]][1])}</b>${rest.length?` <span class="muted">avec ${rest.map(t=>esc(ICONS[t[0]][1])).join(', ')}</span>`:''}</div></div>`}).join('')+'</div>';
+  return '<div class="threads">'+COLORS.map((_,c)=>{const ts=g.tk.filter(t=>t[1]===c);if(!ts.length)return '';const pin=ts.find(t=>t[2])||ts[0];const rest=ts.filter(t=>t!==pin);
+    return `<div class="thr">${pawn(c)}<div><b>${esc(ICONS[pin[0]][1])}</b>${rest.length?` <span class="muted">avec ${rest.map(t=>esc(ICONS[t[0]][1])).join(', ')}</span>`:''}</div></div>`}).join('')+'</div>';
 }
 function allGuesses(){
   const g=S.game;const out=[];
-  for(const p of players()){if(p.peer===g.gv)continue;const q=p.p?.presence?.q;if(q&&q.r===g.r&&Array.isArray(q.l))q.l.slice(-6).forEach(w=>typeof w==='string'&&out.push({n:p.n,w:w.slice(0,30)}))}
+  for(const p of players()){if(isGiverPeer(g,p.peer))continue;const q=p.p?.presence?.q;if(q&&q.r===g.r&&Array.isArray(q.l))q.l.slice(-6).forEach(w=>typeof w==='string'&&out.push({n:p.n,w:w.slice(0,30)}))}
   return out;
 }
+function optionsHTML(){
+  return `<label class="opt"><input type="checkbox" id="optDuo" ${S.opts.duo?'checked':''}> Faire deviner en binôme <span class="muted">(dès 3 joueurs, sinon seul)</span></label><label class="muted" for="optGoal" style="display:block;margin-top:8px">Fin de partie</label><select id="optGoal">${GOALS.map(([v,l])=>`<option value="${v}" ${+S.opts.goal===v?'selected':''}>${l}</option>`).join('')}</select>`;
+}
 function renderSide(){
-  const g=S.game;const sd=$('side');
+  const g=S.game;const sd=$('side');const local=S.mode==='local';
   if(!g){
     const n=players().length;
-    put(sd).h=`<div class="card"><h2>Prêts ?</h2><p>${S.mode==='room'?`${n} joueur${n>1?'s':''} dans la partie <b>${esc(S.code)}</b>. Partagez le lien de cette page et le code avec vos amis.`:'Mode un seul écran : passez l’appareil au meneur à chaque manche.'}</p>${S.mode==='local'?localEditor():''}<button class="main" id="start" style="width:100%;margin-top:10px">Lancer la partie</button></div>`;return}
-  const giver=isGiver();let h='';
+    put(sd).h=`<div class="card"><h2>Prêts ?</h2><p>${S.mode==='room'?`${n} joueur${n>1?'s':''} dans la partie <b>${esc(S.code)}</b>. Partagez le lien de cette page et le code avec vos amis.`:'Mode un seul écran : passez l’appareil aux meneurs à chaque manche.'}</p>${local?localEditor():''}${optionsHTML()}<button class="main" id="start" style="width:100%;margin-top:12px">Lancer la partie</button></div>`;return}
+  const giver=isGiver(),main=isMain();let h='';
+  const canDuo=players().length>=3;
   if(g.st==='pick'){
-    if(giver){if(!S.choices)drawCard();
-      h=`<div class="card"><h2>${S.mode==='local'?esc(g.gn)+', à':'À'} vous de faire deviner</h2><p class="muted">${S.mode==='local'?'Cachez l’écran aux autres, puis choisissez un mot.':'Choisissez un mot, les autres ne le voient pas.'}</p><div class="words">${S.choices.map((w,i)=>`<button data-w="${i}"><span>${esc(w)}</span><em>${LV[i]} · ${i+1}</em></button>`).join('')}</div><button id="redraw">Autre carte</button></div>`;
-    }else h=`<div class="card"><h2>${esc(g.gn)} choisit un mot…</h2><p class="muted">Préparez-vous à deviner.</p></div>`;
+    if(main){if(!S.choices)drawCard();
+      const duo=g.pv?`<p class="muted">En binôme avec <b>${esc(g.pn)}</b>${local?' : montrez-lui aussi le mot.':', qui verra le mot.'}</p><button id="duo">Faire deviner seul</button>`:canDuo?`<p class="muted">Vous faites deviner seul.</p><button id="duo">Prendre un partenaire</button>`:'';
+      h=`<div class="card"><h2>${local?esc(g.gn)+', à':'À'} vous de faire deviner</h2><p class="muted">${local?'Cachez l’écran aux autres, puis choisissez un mot.':'Choisissez un mot, les autres ne le voient pas.'}</p><div class="words">${S.choices.map((w,i)=>`<button data-w="${i}"><span>${esc(w)}</span><em>${LV[i]} · ${i+1}</em></button>`).join('')}</div><div class="row"><button id="redraw">Autre carte</button></div>${duo}</div>`;
+    }else if(giver)h=`<div class="card"><h2>${esc(g.gn)} choisit un mot…</h2><p class="muted">Vous faites deviner en binôme avec ${esc(g.gn)} : le mot s’affichera ici.</p></div>`;
+    else h=`<div class="card"><h2>${givers(g)} ${g.pn?'choisissent':'choisit'} un mot…</h2><p class="muted">Préparez-vous à deviner.</p></div>`;
   }else if(g.st==='play'){
     if(giver){
-      const word=S.mode==='local'&&!S.show?'••••••':esc(S.secret?.w||'(mot perdu)');
-      h=`<div class="card"><p class="muted">Mot à faire deviner · ${LV[g.lv]}</p><div class="big">${word}</div>${S.mode==='local'?`<button id="peek">${S.show?'Cacher le mot':'Voir le mot'}</button>`:''}<p class="muted">Choisissez un fil en haut du plateau puis touchez les icônes. Le premier pion d’un fil est son icône clé.</p></div>`;
-      if(S.mode==='local')h+=`<div class="card"><h2>Trouvé par…</h2><div class="row">${S.local.map((n,i)=>i===S.local.indexOf(g.gn)?'':`<button data-win="${esc(n)}">${esc(n)}</button>`).join('')}</div><button id="giveup" style="width:100%;margin-top:8px">Personne, on abandonne</button></div>`;
+      const word=local&&!S.show?'••••••':esc(secretWord()||'(mot perdu)');
+      const mate=g.pn?`<p class="muted">En binôme avec <b>${esc(main?g.pn:g.gn)}</b>.</p>`:'';
+      h=`<div class="card"><p class="muted">Mot à faire deviner · ${LV[g.lv]}</p><div class="big">${word}</div>${local?`<button id="peek">${S.show?'Cacher le mot':'Voir le mot'}</button>`:''}${mate}<p class="muted">Choisissez un fil en haut du plateau puis touchez les icônes. Le pion <b>?</b> marque l’idée principale, les pions <b>!</b> les sous-idées ; les cubes précisent chaque fil.</p></div>`;
+      if(local)h+=`<div class="card"><h2>Trouvé par…</h2><div class="row">${S.local.map(n=>n===g.gn||n===g.pn?'':`<button data-win="${esc(n)}">${esc(n)}</button>`).join('')}</div><button id="giveup" style="width:100%;margin-top:8px">Personne, on abandonne</button></div>`;
       else{const gs=allGuesses();h+=`<div class="card"><h2>Propositions</h2>${gs.length?`<ul class="feed">${gs.reverse().map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.w)}</span><button data-ok="${esc(x.n)}">Valider</button></li>`).join('')}</ul>`:'<p class="muted">Les idées des joueurs apparaîtront ici. La bonne réponse est reconnue automatiquement ; « Valider » accepte une réponse proche.</p>'}<button id="giveup" style="width:100%;margin-top:10px">Abandonner la manche</button></div>`}
     }else{
       const mine=S.guesses.filter(x=>x.r===g.r);const gs=allGuesses();
-      h=`<div class="card"><h2>Devinez le mot</h2><p class="muted">Niveau ${LV[g.lv]} · meneur : ${esc(g.gn)}</p><form id="gform" class="row" style="margin-top:8px"><input id="guess" maxlength="30" placeholder="Votre idée…" autocomplete="off"><button class="main" style="flex:0 0 auto">Proposer</button></form><ul class="feed">${gs.reverse().map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.w)}</span></li>`).join('')}</ul>${!mine.length&&!gs.length?'<p class="muted">Aucune proposition pour l’instant.</p>':''}</div>`;
+      h=`<div class="card"><h2>Devinez le mot</h2><p class="muted">Niveau ${LV[g.lv]} · ${g.pn?'meneurs':'meneur'} : ${givers(g)}</p><form id="gform" class="row" style="margin-top:8px"><input id="guess" maxlength="30" placeholder="Votre idée…" autocomplete="off"><button class="main" style="flex:0 0 auto">Proposer</button></form><ul class="feed">${gs.reverse().map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.w)}</span></li>`).join('')}</ul>${!mine.length&&!gs.length?'<p class="muted">Aucune proposition pour l’instant.</p>':''}</div>`;
     }
     h+=`<div class="card"><h2>Lecture du plateau</h2>${threadsHTML()}</div>`;
   }else{
-    h=`<div class="card flash"><p class="muted">${g.win?`Trouvé par <b>${esc(g.win)}</b> !`:'Personne n’a trouvé.'}</p><div class="big">${esc(g.w)}</div><p class="muted">${g.win?`+2 pour ${esc(g.win)}, +1 pour ${esc(g.gn)}.`:'Aucun point cette manche.'}</p>${giver?'<button class="main" id="next" style="width:100%">Manche suivante</button>':`<p class="muted">${esc(g.gn)} lance la manche suivante.</p>`}</div><div class="card"><h2>Le plateau</h2>${threadsHTML()}</div>`;
+    const pts=g.win?`+2 pour ${esc(g.win)}, +1 pour ${g.pn?esc(g.gn)+' et +1 pour '+esc(g.pn):esc(g.gn)}.`:'Aucun point cette manche.';
+    h=`<div class="card flash"><p class="muted">${g.win?`Trouvé par <b>${esc(g.win)}</b> !`:'Personne n’a trouvé.'}</p><div class="big">${esc(g.w)}</div><p class="muted">${pts}</p>${g.end?'':main?'<button class="main" id="next" style="width:100%">Manche suivante</button>':`<p class="muted">${esc(g.gn)} lance la manche suivante.</p>`}</div>`;
+    if(g.end){
+      const rank=Object.entries(g.sc).sort((a,b)=>b[1]-a[1]);const top=rank[0]?.[1];
+      const champs=rank.filter(r=>r[1]===top).map(r=>esc(r[0]));
+      h+=`<div class="card"><h2>Fin de la partie</h2><div class="big">${champs.join(' et ')}</div><p class="muted">${champs.length>1?'gagnent':'gagne'} avec ${top} points.</p><ol class="rank">${rank.map(([n,v])=>`<li><span>${esc(n)}</span><b>${v} pts</b></li>`).join('')}</ol>${main?'<button class="main" id="again" style="width:100%">Nouvelle partie</button>':`<p class="muted">${esc(g.gn)} peut lancer une nouvelle partie.</p>`}</div>`;
+    }
+    h+=`<div class="card"><h2>Le plateau</h2>${threadsHTML()}</div>`;
   }
   put(sd).h=h;
 }
@@ -327,7 +372,8 @@ function localEditor(){return `<label class="muted" style="display:block;margin-
 function renderHeader(){
   $('roomInfo').textContent=S.mode==='room'?`Partie « ${S.code} »`:S.mode==='local'?'Un seul écran':'';
   const g=S.game;const sc=g?.sc||{};
-  put($('players')).h=players().map(p=>`<span class="chip ${g&&p.peer===g.gv?'giver':''} ${S.mode==='room'&&p.peer===S.me?'me':''}">${g&&p.peer===g.gv?'<i class="ph ph-paint-brush"></i>':''}${esc(p.n)}${S.mode==='room'&&p.peer===S.me?' (vous)':''} <b>${sc[p.n]||0}</b></span>`).join('');
+  const gv=p=>g&&(S.mode==='local'?p.n===g.gn||p.n===g.pn:isGiverPeer(g,p.peer));
+  put($('players')).h=(g?.goal?`<span class="chip">Objectif ${g.goal} pts</span>`:'')+players().map(p=>`<span class="chip ${gv(p)?'giver':''} ${S.mode==='room'&&p.peer===S.me?'me':''}">${gv(p)?'<i class="ph ph-paint-brush"></i>':''}${esc(p.n)}${S.mode==='room'&&p.peer===S.me?' (vous)':''} <b>${sc[p.n]||0}</b></span>`).join('');
 }
 function render(){
   if(S.mode==='off')return;
@@ -354,10 +400,13 @@ document.addEventListener('click',e=>{
     case 'peek':S.show=!S.show;return render();
     case 'giveup':return finish('');
     case 'next':return nextTurn();
+    case 'duo':return toggleDuo();
+    case 'again':return newMatch();
     case 'addpl':S.local.push('Joueur '+(S.local.length+1));save();return render();
   }
 });
 document.addEventListener('input',e=>{if(e.target.id==='iconSearch'){renderGrid();return}if(e.target.dataset.pl!==undefined){S.local[+e.target.dataset.pl]=e.target.value.slice(0,16);save()}});
+document.addEventListener('change',e=>{if(e.target.id==='optDuo'){S.opts.duo=e.target.checked;save()}if(e.target.id==='optGoal'){S.opts.goal=+e.target.value;save()}});
 document.addEventListener('submit',e=>{
   e.preventDefault();if(e.target.id!=='gform')return;
   const w=$('guess').value.trim().slice(0,30);if(!w||!S.game)return;
@@ -366,10 +415,10 @@ document.addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['nm','code'].includes(e.target.id)){e.preventDefault();roomNS?joinOnline():startLocal()}});
 
 // ---------- Sauvegarde (rechargement de page) ----------
-function save(){try{localStorage.setItem('pictolien',JSON.stringify({name:S.name||$('nm').value,code:S.code,local:S.local}))}catch(_){}}
+function save(){try{localStorage.setItem('pictolien',JSON.stringify({name:S.name||$('nm').value,code:S.code,local:S.local,opts:S.opts}))}catch(_){}}
 hot?.snapshot(()=>({mode:S.mode,name:S.name,code:S.code,local:S.local,secret:S.secret,choices:S.choices,guesses:S.guesses,game:S.mode==='local'?S.game:(S.game?{r:S.game.r}:null)}));
 function boot(d){
-  try{const s=JSON.parse(localStorage.getItem('pictolien')||'{}');$('nm').value=s.name||'';$('code').value=s.code||'';S.local=Array.isArray(s.local)?s.local:[]}catch(_){}
+  try{const s=JSON.parse(localStorage.getItem('pictolien')||'{}');$('nm').value=s.name||'';$('code').value=s.code||'';S.local=Array.isArray(s.local)?s.local:[];if(s.opts&&typeof s.opts==='object')S.opts={duo:s.opts.duo!==false,goal:+s.opts.goal||0}}catch(_){}
   if(d&&d.mode){
     $('nm').value=d.name||$('nm').value;$('code').value=d.code||'';S.local=d.local||S.local;S.guesses=d.guesses||[];
     S.secret=d.secret||null;S.choices=d.choices||null;
